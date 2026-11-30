@@ -1,0 +1,47 @@
+[
+  {
+    "video": "tbilisi_galaktion_bridge_2023.webm",
+    "fps": 30.0,
+    "detect_every": 1,
+    "detector_hz": 30.0,
+    "agreement_recall": 0.9193,
+    "agreement_precision": 0.7495,
+    "frames": 1800
+  },
+  {
+    "video": "tbilisi_galaktion_bridge_2023.webm",
+    "fps": 30.0,
+    "detect_every": 2,
+    "detector_hz": 15.0,
+    "agreement_recall": 0.8774,
+    "agreement_precision": 0.7702,
+    "frames": 1800
+  },
+  {
+    "video": "tbilisi_galaktion_bridge_2023.webm",
+    "fps": 30.0,
+    "detect_every": 3,
+    "detector_hz": 10.0,
+    "agreement_recall": 0.8259,
+    "agreement_precision": 0.7974,
+    "frames": 1800
+  },
+  {
+    "video": "tbilisi_galaktion_bridge_2023.webm",
+    "fps": 30.0,
+    "detect_every": 5,
+    "detector_hz": 6.0,
+    "agreement_recall": 0.7225,
+    "agreement_precision": 0.8109,
+    "frames": 1800
+  },
+  {
+    "video": "tbilisi_galaktion_bridge_2023.webm",
+    "fps": 30.0,
+    "detect_every": 10,
+    "detector_hz": 3.0,
+    "agreement_recall": 0.4208,
+    "agreement_precision": 0.4771,
+    "frames": 1800
+  }
+]

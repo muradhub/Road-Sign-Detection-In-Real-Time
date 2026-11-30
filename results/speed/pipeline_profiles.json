@@ -1,0 +1,33 @@
+{
+  "setup": {
+    "frames": "300 held-out test frames with signs + 300 sign-free",
+    "real_mix": "33 % frames with signs (RTSD)",
+    "cpu": "Intel Core i7-1065G7 laptop, 1 ONNX Runtime thread"
+  },
+  "profiles": {
+    "accurate": {
+      "ms_sign_frame": 69.0,
+      "ms_sign_free_frame": 79.3,
+      "ms_real_mix": 75.9,
+      "recall": 0.8611
+    },
+    "accurate + gate": {
+      "ms_sign_frame": 87.5,
+      "ms_sign_free_frame": 31.3,
+      "ms_real_mix": 49.9,
+      "recall": 0.844
+    },
+    "fast": {
+      "ms_sign_frame": 32.8,
+      "ms_sign_free_frame": 34.2,
+      "ms_real_mix": 33.7,
+      "recall": 0.8568
+    },
+    "fast + gate": {
+      "ms_sign_frame": 46.2,
+      "ms_sign_free_frame": 22.3,
+      "ms_real_mix": 30.2,
+      "recall": 0.8419
+    }
+  }
+}

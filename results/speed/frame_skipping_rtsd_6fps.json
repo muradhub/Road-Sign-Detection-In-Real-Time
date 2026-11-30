@@ -1,0 +1,50 @@
+[
+  {
+    "detector": "detector_288x640_int8.onnx",
+    "roi_top": 0.75,
+    "detect_every": 1,
+    "tracker": false,
+    "recall": 0.8326,
+    "precision": 0.8313,
+    "detector_runs_share": 1.0,
+    "mean_cpu_ms_per_frame": 40.2,
+    "frames": 571,
+    "labelled_signs": 645
+  },
+  {
+    "detector": "detector_288x640_int8.onnx",
+    "roi_top": 0.75,
+    "detect_every": 1,
+    "tracker": true,
+    "recall": 0.7876,
+    "precision": 0.8495,
+    "detector_runs_share": 1.0,
+    "mean_cpu_ms_per_frame": 31.7,
+    "frames": 571,
+    "labelled_signs": 645
+  },
+  {
+    "detector": "detector_288x640_int8.onnx",
+    "roi_top": 0.75,
+    "detect_every": 2,
+    "tracker": true,
+    "recall": 0.4651,
+    "precision": 0.5199,
+    "detector_runs_share": 0.501,
+    "mean_cpu_ms_per_frame": 17.5,
+    "frames": 571,
+    "labelled_signs": 645
+  },
+  {
+    "detector": "detector_288x640_int8.onnx",
+    "roi_top": 0.75,
+    "detect_every": 3,
+    "tracker": true,
+    "recall": 0.2853,
+    "precision": 0.3222,
+    "detector_runs_share": 0.335,
+    "mean_cpu_ms_per_frame": 12.4,
+    "frames": 571,
+    "labelled_signs": 645
+  }
+]

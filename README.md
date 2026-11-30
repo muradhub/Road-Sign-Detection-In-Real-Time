@@ -6,9 +6,11 @@
 ![License](https://img.shields.io/badge/license-AGPL--3.0-green)
 
 Detects and names **119 classes of Azerbaijani road signs** in dashcam video and photos, designed to run on phones.
-A YOLO26n detector (2.4 M parameters) is fine-tuned on 12,000 relabelled dashcam frames. In front of it sits an optional
-MobileNetV3 **"is there a sign?" gate** that skips the detector on empty frames. Both models are exported to ONNX,
-LiteRT/TFLite (FP32 + INT8) and NCNN. A dependency-light Python package runs the whole pipeline with ONNX Runtime.
+A YOLO26n detector (2.4 M parameters) is fine-tuned on 12,000 relabelled dashcam frames. In its `fast` profile it runs at
+**~26 ms per frame on a single laptop CPU core** (INT8, region of interest), less than half the cost of the FP32 model,
+for about 2 points of recall. An optional MobileNetV3 **"is there a sign?" gate** can skip the detector on empty frames.
+The models are exported to ONNX (FP32 + INT8), LiteRT/TFLite and NCNN, and a dependency-light Python package runs the
+whole pipeline with ONNX Runtime.
 
 ![Detections on a street in Baku](assets/baku_central_park.jpg)
 
@@ -31,9 +33,12 @@ Vienna-convention signs; no openly licensed Azerbaijani dashcam footage exists. 
   zip directory and the ~26k needed frames straight from Kaggle's storage.
 - **Measured, not assumed, efficiency.** The gate idea is evaluated as a cascade: recall lost vs. compute saved, by sign size,
   plus a real-time single-core CPU experiment. Both a success case and its limits are reported below.
+- **Profiled and optimised for CPU.** Convolutions take 69 % of the detector's time. Full-graph INT8 quantization (keeping
+  the box head in float) plus cropping away the road and bonnet cut the cost per frame by **55 % (57 → 26 ms) for −1.8
+  points of recall**. Simply lowering the input resolution was measured too and is a worse trade (see [Speed](#speed)).
 - **Built for deployment.** Pre- and post-processing are written by hand (as a phone app would do them) and verified against
-  Ultralytics' predictor on the same model. A 384×640 model for 16:9 video cuts compute by 40 % with the same accuracy.
-  Optional tiling finds distant signs in 2K/4K input.
+  Ultralytics' predictor on the same model. Each frame uses the model whose aspect ratio fits it best (16:9 video:
+  384×640 instead of 640×640, −40 % compute). Optional tiling finds distant signs in 2K/4K input.
 
 ## Results
 
@@ -74,31 +79,71 @@ change ranged from **−37 %** (open road, 60 % of frames skipped) to **+13 %** 
 its own cost is added). The gate pays off on highways, not in dense city traffic. It is also camera-specific: on footage
 from other cameras it passed every frame, so it must be retrained on the target camera. The detector has no such problem.
 
-**Latency (ONNX Runtime, CPU).** Detector 81.5 ms at 640×640 and **48 ms at 384×640**, gate 7.2 ms (2-vCPU Colab Xeon).
-On a single laptop core the 384×640 detector takes 53 ms per frame. Raw numbers: [`results/`](results/).
+## Speed
+
+Measured on **one thread of a laptop CPU** (Intel i7-1065G7, ONNX Runtime) with 1,200 held-out test frames, timing all
+variants in interleaved rounds ([tools/evaluate_detectors.py](tools/evaluate_detectors.py),
+[raw numbers](results/speed/detector_variants.json)). Recall is per sign with the correct class.
+
+| Detector variant | ms / frame | Recall | Tiny signs | Large signs | mAP@50 |
+|---|---:|---:|---:|---:|---:|
+| 384×640 FP32 (`accurate` profile) | 57.2 | 78.8 % | 56.1 % | 93.5 % | 0.531 |
+| 384×640 INT8 | 35.9 | 77.0 % | 50.5 % | 92.5 % | 0.521 |
+| **Top 75 % of frame, 288×640 INT8 (`fast` profile)** | **25.7** | **77.0 %** | 52.0 % | 91.9 % | 0.518 |
+| 320×576 INT8 (lower resolution instead of crop) | 26.9 | 71.6 % | 38.0 % | 93.2 % | 0.490 |
+| 288×512 INT8 | 22.5 | 68.4 % | 31.5 % | 93.2 % | 0.457 |
+| 256×448 INT8 | 19.1 | 59.7 % | 19.0 % | 90.6 % | 0.380 |
+
+What worked and what didn't:
+
+- **INT8 needs the whole graph.** Quantizing only the convolutions halved their cost but saved just 11 % overall: every
+  SiLU activation then converts INT8 → float → INT8. Quantizing activations, concatenations and pooling too (with the box
+  head and NMS kept in float) gives −37 %. The MobileNetV3 gate does not survive post-training quantization (ROC AUC
+  0.97 → 0.56) and stays FP32.
+- **Crop, don't shrink.** 98.7 % of test signs lie entirely in the top 75 % of a dashcam frame. Cropping keeps every sign
+  pixel and drops 25 % of the work. Lowering the resolution saves similar compute but destroys distant signs (tiny-sign
+  recall 52 % → 19–38 %).
+- **The gate is no longer worth it by default.** In front of the fast detector it saves only 10 % on average (34 → 30 ms on
+  the real-world frame mix), makes frames with signs 40 % slower and costs 1.5 points of recall
+  ([pipeline benchmark](results/speed/pipeline_profiles.json)). It is now opt-in (`--gate`).
+- **Frame skipping helps only on high-fps cameras.** With `--detect-every N` the tracker moves boxes along between detector
+  runs. On a 30 fps video, a detector at 15 Hz (`N=2`) still reproduces 88 % of what per-frame detection shows (92 % with
+  the tracker at 30 Hz), 10 Hz gives 83 %, and 3 Hz collapses to 42 %
+  ([results](results/speed/frame_skipping_30fps_video.json)). `--detect-every 2` halves the CPU again (~13 ms per frame
+  on average) when the battery matters more than the last few signs.
+- **A tracker bug found on the way.** On 6 fps drives, nearby signs move about one sign-width per frame, and the
+  tracker's per-frame constants (tuned on slow footage) dropped recall from 83 % to 41 %. Smoothing and coasting are now
+  defined in *time* rather than frames, which restores 79 % recall at 85 % precision
+  ([results](results/speed/frame_skipping_rtsd_6fps.json)).
+
+For reference, on a 2-vCPU Colab Xeon (FP32): detector 81.5 ms at 640×640 and 48 ms at 384×640, gate 7.2 ms.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Camera frame<br/>any resolution] --> B{Gate<br/>MobileNetV3-Small<br/>512x288}
+    A[Camera frame<br/>any resolution] --> B{Optional gate<br/>MobileNetV3-Small<br/>512x288}
     B -- "p(sign) < threshold" --> S[Skip frame]
-    B -- "p(sign) >= threshold" --> C[Letterbox to<br/>384x640 or 640x640]
-    C --> D[YOLO26n detector<br/>NMS-free head]
+    B -- "p(sign) >= threshold" --> R[Crop to top 75 %<br/>fast profile]
+    R --> C[Letterbox to the model<br/>with the closest aspect]
+    C --> D[YOLO26n detector<br/>INT8 or FP32]
     D --> E[Map boxes back to<br/>original pixels]
     E --> F[Tracker: confirm, smooth,<br/>majority-vote class]
     F --> G[Labels / side panel]
 ```
 
-1. **Gate (optional).** It sees the whole frame, downscaled with no crop so signs at the edges are kept, and outputs
-   P(sign). Its threshold is set on validation data to keep 97 % of sign frames.
-2. **Detector.** The frame is letterboxed to the model input. 16:9 video uses the 384×640 model, which needs 40 % less
-   compute than 640×640. The model returns up to 300 `x1, y1, x2, y2, score, class` rows with no NMS needed, and the
-   boxes are mapped back onto the full-resolution frame.
+1. **Gate (optional, `--gate`).** It sees the whole frame, downscaled with no crop so signs at the edges are kept, and
+   outputs P(sign). Its threshold is set on validation data to keep 97 % of sign frames.
+2. **Detector.** In the `fast` profile, landscape frames are cropped to their top 75 %. The frame is letterboxed to the
+   model whose aspect ratio fits best (a cropped 16:9 frame → 288×640, plain 16:9 → 384×640, portrait → 640×640). The
+   model returns up to 300 `x1, y1, x2, y2, score, class` rows with no NMS needed, and the boxes are mapped back onto
+   the full-resolution frame.
 3. **Tiling (optional, offline).** For 2K/4K input, overlapping tiles are detected too. A distant sign then gets 2–3× more
    pixels, and duplicate boxes are merged.
-4. **Tracker (video).** A sign is shown once it is seen in 2 frames and is held through brief misses. Its name is the
-   confidence-weighted majority over recent frames, which removes flicker between similar classes.
+4. **Tracker (video).** Confident detections are shown at once, weaker ones after a second sighting. Tracks coast through
+   misses for up to 0.15 s, and box smoothing is defined in time, so it behaves the same at 6 and 30 fps. A sign's name
+   is the confidence-weighted majority over recent detections, which removes flicker between similar classes. With
+   `--detect-every N` the tracker also fills in the frames between detector runs.
 
 ## Quickstart
 
@@ -107,13 +152,16 @@ git clone https://github.com/muradhub/Road-Sign-Detection-In-Real-Time.git
 cd Road-Sign-Detection-In-Real-Time
 pip install -e ".[video]"          # ONNX Runtime + OpenCV; imageio-ffmpeg for H.264 output
 
-roadsigns --source dashcam.mp4                         # -> dashcam_annotated.mp4
+roadsigns --source dashcam.mp4                         # -> dashcam_annotated.mp4 (fast profile)
+roadsigns --source dashcam.mp4 --detect-every 2        # detector on every 2nd frame (30 fps input)
+roadsigns --source dashcam.mp4 --profile accurate      # FP32 on the full frame
 roadsigns --source dashcam.mp4 --panel --tiles auto    # side panel with zoomed signs, tiles for 2K/4K
-roadsigns --source photos/ --out results/ --no-gate    # a folder of images
+roadsigns --source photos/ --out results/              # a folder of images (accurate profile)
 roadsigns --source drive.mp4 --export-frames prelabels/ --every 10   # + YOLO pre-labels for annotation
 ```
 
-The trained models are included in [`models/`](models/), so no download or GPU is needed.
+The trained models are included in [`models/`](models/), so no download or GPU is needed. `--profile auto` (the
+default) uses `fast` for video and `accurate` for photos, where signs can be anywhere in the frame.
 
 ### Python API
 
@@ -121,7 +169,7 @@ The trained models are included in [`models/`](models/), so no download or GPU i
 from roadsigns import RoadSignPipeline
 from roadsigns.media import read_image
 
-pipe = RoadSignPipeline()                        # loads models/ (detector + gate)
+pipe = RoadSignPipeline(profile="accurate")      # or "fast"; loads the models in models/
 image = read_image("street.jpg")
 result = pipe(image)                             # boxes, scores, class_ids, gate_prob, latency_ms
 for box, cls, score in zip(result.boxes, result.class_ids, result.scores):
@@ -136,6 +184,8 @@ annotated = pipe.draw(image, result)
 |---|---|---:|---|
 | `models/detector/detector_640x640.onnx` | ONNX FP32 | 9.5 MB | Input `1×3×640×640` RGB [0, 1], letterboxed. Output `1×300×6` |
 | `models/detector/detector_384x640.onnx` | ONNX FP32 | 9.5 MB | Same weights, for 16:9 frames (−40 % compute) |
+| `models/detector/detector_288x640_int8.onnx` | ONNX INT8 | 3.2 MB | `fast` profile: top 75 % of a 16:9 frame |
+| `models/detector/detector_384x640_int8.onnx`, `detector_640x640_int8.onnx` | ONNX INT8 | 3.3 MB each | `fast` profile: uncropped / portrait frames |
 | `models/detector/detector_640_int8.tflite` | LiteRT INT8 | 3.0 MB | For Android/iOS (CPU/NNAPI) |
 | `models/detector/best.pt` | PyTorch | 5.3 MB | For further fine-tuning with Ultralytics |
 | `models/gate/gate.onnx` | ONNX FP32 | 5.8 MB | Input `1×3×288×512` RGB [0, 1]. Output P(sign). Threshold in `gate_meta.json` |
@@ -157,6 +207,7 @@ minutes. Training resumes from Google Drive checkpoints after a disconnect.
 | Detector | YOLO26n from COCO weights, 640 px, batch 32, 1.6 h budget (29 epochs), cosine LR, mosaic; **no horizontal flips** (they would swap left/right signs) |
 | Gate | MobileNetV3-Small (ImageNet), 9,000 sign-free + sign frames, 10 epochs, AdamW + one-cycle, class-balanced BCE |
 | Classes | 112 specific signs + 7 group "other" classes for signs that are rare or don't exist in Azerbaijan |
+| Export | FP32 ONNX at 640×640 and 384×640; INT8 ONNX of both plus a 288×640 crop model (calibrated on validation frames); LiteRT FP32/INT8, NCNN |
 
 ## Repository layout
 
@@ -168,12 +219,13 @@ roadsigns/              inference package (NumPy, OpenCV, Pillow, ONNX Runtime)
   rendering.py          label cards with collision-free placement, side panel
   geometry.py, media.py, cli.py
   training/             catalogue + RTSD mapping, streaming RTSD reader, leak-free split,
-                        metrics, gate model, mobile export job
+                        metrics, gate model, INT8 quantization, mobile export job
 notebooks/              Colab training notebook
 models/                 trained models (ONNX, LiteRT, PyTorch) and the class list
-results/                test metrics, per-class AP, cascade and CPU experiments, plots
+results/                test metrics, per-class AP, cascade and CPU experiments, speed study, plots
 data/                   class counts, RTSD -> Azerbaijani mapping, label list
-tools/                  real-time CPU-load experiment
+tools/                  held-out evaluation set builder, speed/accuracy benchmarks, INT8 quantization,
+                        frame-skipping evaluation, real-time CPU-load experiment
 tests/                  unit and integration tests (run on CPU, use the shipped models)
 ```
 
@@ -185,7 +237,10 @@ tests/                  unit and integration tests (run on CPU, use the shipped 
 - **Speed-limit values.** RTSD has a single speed-limit class, so the value (40, 60, …) is not read. A small crop classifier
   on `3.24` boxes would add it.
 - **On-device validation.** The LiteRT exports were produced, but the post-export check in Colab's interpreter failed in the
-  XNNPACK delegate. They still need to be benchmarked on a phone.
+  XNNPACK delegate. They still need to be benchmarked on a phone. The 288×640 crop model exists as INT8 ONNX; its LiteRT
+  version requires a re-run of the notebook's export step on Linux.
+- **Smaller input via retraining.** The resolution study used the 640-px-trained weights as is. Fine-tuning at the crop
+  model's input size could recover some of the INT8/crop recall loss.
 - **Gate generalisation.** The gate needs footage from the target camera (see the CPU experiment above).
 
 ## Development
@@ -193,7 +248,7 @@ tests/                  unit and integration tests (run on CPU, use the shipped 
 ```bash
 pip install -e ".[dev]"
 ruff check .
-pytest -q        # 36 tests; the integration tests run the shipped models on CPU
+pytest -q        # 42 tests; the integration tests run the shipped models on CPU
 ```
 
 ## License
