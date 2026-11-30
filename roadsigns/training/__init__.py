@@ -6,4 +6,5 @@
 * :mod:`.metrics`   - ROC AUC and per-sign matching
 * :mod:`.gate_model` - the MobileNet gate (requires PyTorch)
 * :mod:`.export_mobile` - LiteRT / NCNN / CoreML export job (requires Ultralytics)
+* :mod:`.quantization` - static INT8 quantization for ONNX Runtime (head and NMS stay in float)
 """

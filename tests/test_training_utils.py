@@ -94,3 +94,16 @@ def test_match_detections_requires_class_and_overlap():
     pred = np.array([[0, 0, 10, 10], [20, 20, 30, 30], [0, 0, 10, 10]], float)
     hits = match_detections(gt, gt_cls, pred, np.array([1, 3, 1]), np.array([0.9, 0.9, 0.8]))
     assert hits.tolist() == [True, False]  # second sign: wrong class; duplicate prediction cannot match twice
+
+
+def test_mean_average_precision():
+    from roadsigns.training.metrics import mean_average_precision
+
+    gt = (np.array([[0, 0, 10, 10]]), np.array([1]))
+    perfect = [(*gt, np.array([[0, 0, 10, 10]]), np.array([1]), np.array([0.9]))]
+    assert mean_average_precision(perfect)[0] == pytest.approx(1.0)
+    wrong_class = [(*gt, np.array([[0, 0, 10, 10]]), np.array([2]), np.array([0.9]))]
+    assert mean_average_precision(wrong_class)[0] == 0.0
+    # a confident false positive ranked above the true positive halves precision at full recall
+    fp_first = [(*gt, np.array([[50, 50, 60, 60], [0, 0, 10, 10]]), np.array([1, 1]), np.array([0.9, 0.8]))]
+    assert mean_average_precision(fp_first)[0] == pytest.approx(0.5, abs=0.01)
