@@ -1,0 +1,19 @@
+{
+  "arch": "mobilenet_v3_small",
+  "input_wh": [
+    512,
+    288
+  ],
+  "threshold": 0.03899,
+  "target_recall": 0.97,
+  "val_auc": 0.9531,
+  "test_auc": 0.9776,
+  "test_recall_sign_frames": 0.9818,
+  "test_skip_rate_signfree": 0.7087,
+  "test_pass_rate_by_largest_sign_height": {
+    "0.00-0.03": 0.9837,
+    "0.03-0.05": 0.9673,
+    "0.05-0.08": 0.9916,
+    "0.08-1.01": 0.9961
+  }
+}

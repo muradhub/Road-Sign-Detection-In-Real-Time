@@ -1,0 +1,41 @@
+{
+  "created": "2026-11-27 09:13:11",
+  "run_mode": "full",
+  "det_model": "yolo26n.pt",
+  "img_size": 640,
+  "epochs": 60,
+  "train_hours": 1.6,
+  "batch": 32,
+  "distill": false,
+  "n_classes": 119,
+  "frames": {
+    "test/neg": 1500,
+    "test/pos": 1500,
+    "train/neg": 9000,
+    "train/pos": 12000,
+    "val/neg": 1000,
+    "val/pos": 1500
+  },
+  "gate_arch": "mobilenet_v3_small",
+  "versions": {
+    "ultralytics": "8.4.220",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "python": "3.13.16"
+  },
+  "gpu": "Tesla T4",
+  "timings_sec": {
+    "open RTSD": 12.9,
+    "index RTSD annotations": 7.7,
+    "fetch 26,500 frames": 600.7,
+    "detector training": 5803.4,
+    "detector test evaluation": 55.2,
+    "gate training": 6393.3,
+    "ONNX export": 7.8,
+    "cascade analysis": 46.3,
+    "demo": 70.8,
+    "mobile exports": 161.1
+  },
+  "total_minutes": 220.3,
+  "export_nms": true
+}

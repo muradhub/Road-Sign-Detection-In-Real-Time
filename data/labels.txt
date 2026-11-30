@@ -1,0 +1,119 @@
+1.1 Level crossing with barrier
+1.2 Level crossing without barrier
+1.5 Tram crossing
+1.8 Traffic lights ahead
+1.11.1 Dangerous curve to the right
+1.11.2 Dangerous curve to the left
+1.12.1 Double curve, first right
+1.12.2 Double curve, first left
+1.13 Steep descent
+1.14 Steep ascent
+1.15 Slippery road
+1.16.1 Uneven road
+1.16.3 Speed bump
+1.18.1 Road narrows on both sides
+1.18.2 Road narrows on the right
+1.18.3 Road narrows on the left
+1.19 Two-way traffic
+1.20 Pedestrian crossing ahead
+1.21 Children
+1.23 Road works
+1.25 Wild animals
+1.30 Other danger
+1.x Warning sign (other)
+2.1 Priority road
+2.2 End of priority road
+2.3.1 Crossroads with a minor road
+2.3.2 Minor road joining from the right
+2.3.3 Minor road joining from the left
+2.4 Give way
+2.5 Stop
+2.6 Give way to oncoming traffic
+2.x Priority sign (other)
+3.1 No entry
+3.2 No vehicles
+3.4 No trucks
+3.10 No pedestrians
+3.11 Weight limit
+3.12 Axle weight limit
+3.13 Height limit
+3.14 Width limit
+3.18.1 No right turn
+3.18.2 No left turn
+3.19 No U-turn
+3.20 No overtaking
+3.21 End of no-overtaking zone
+3.24 Speed limit
+3.25 End of speed limit
+3.27 No stopping
+3.28 No parking
+3.29 No parking on odd days
+3.30 No parking on even days
+3.31 End of all restrictions
+3.34 No vehicles with dangerous goods
+3.x Prohibitory sign (other)
+4.1.1 Go straight
+4.1.2 Turn right
+4.1.3 Turn left
+4.1.4 Straight or right
+4.1.5 Straight or left
+4.1.6 Right or left
+4.2.1 Keep right
+4.2.2 Keep left
+4.2.3 Keep right or left
+4.3 Roundabout
+4.9.2 Dangerous goods: go straight
+4.x Mandatory sign (other)
+5.3 Road for motor vehicles
+5.5 One-way road
+5.6 End of one-way road
+5.7.1 Exit to one-way road (arrow left)
+5.7.2 Exit to one-way road (arrow right)
+5.8.1 Lane directions
+5.8.2 Lane direction
+5.8.3 Added lane
+5.8.5 End of lane
+5.8.7 Lane directions (two-way road)
+5.9 Bus lane
+5.10.1 Road with a bus lane
+5.11.1 U-turn place
+5.12 Bus stop
+5.15 Parking
+5.16 Pedestrian crossing
+5.17.2 Underground pedestrian crossing
+5.17.4 Overhead pedestrian crossing
+5.18 Advisory speed
+5.30.1 Direction for trucks (straight)
+5.33 Stop line
+5.35 Reversible lane
+5.51 Living zone
+5.52 End of living zone
+5.x Information sign (other)
+6.1 First aid
+6.2 Hospital
+6.3 Filling station
+6.4 Car service
+6.5 Car wash
+6.6 Telephone
+6.7 Restaurant
+6.11 Rest area
+6.12 Traffic police post
+6.x Service sign (other)
+7.1.1 Distance to object
+7.1.3 Distance to object (right)
+7.1.4 Distance to object (left)
+7.2.1 Zone of action
+7.2.2 Zone of action (stopping/parking)
+7.2.3 Zone of action (end)
+7.2.4 Zone of action (you are in it)
+7.3.1 Direction of action (right)
+7.3.2 Direction of action (left)
+7.4.1 Vehicle type: trucks
+7.4.4 Vehicle type: buses
+7.5.2 Working days
+7.5.4 Time of action
+7.6.2 Parking method
+7.6.4 Parking method
+7.13 Direction of the main road
+7.15 Blind pedestrians
+7.x Additional plate (other)

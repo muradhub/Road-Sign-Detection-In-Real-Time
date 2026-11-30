@@ -1,0 +1,82 @@
+code,name,test_boxes,train_boxes,AP50,AP50_95
+5.16,Pedestrian crossing,757,4131,0.917,0.606
+2.1,Priority road,289,1841,0.922,0.696
+5.12,Bus stop,161,797,0.927,0.618
+2.4,Give way,110,877,0.907,0.614
+3.24,Speed limit,103,867,0.893,0.607
+1.21,Children,77,401,0.855,0.642
+5.8.1,Lane directions,74,520,0.809,0.651
+5.8.2,Lane direction,73,1004,0.901,0.708
+3.27,No stopping,70,874,0.886,0.651
+5.x,Information sign (other),69,341,0.861,0.618
+4.1.1,Go straight,61,383,0.952,0.691
+5.33,Stop line,52,182,0.88,0.555
+3.20,No overtaking,46,293,0.952,0.673
+7.2.1,Zone of action,34,215,0.625,0.396
+4.1.4,Straight or right,34,214,0.87,0.615
+4.2.1,Keep right,33,236,0.8,0.556
+4.1.2,Turn right,30,105,0.924,0.693
+1.23,Road works,29,261,0.529,0.357
+5.5,One-way road,25,246,0.866,0.528
+6.3,Filling station,25,202,0.887,0.664
+5.8.3,Added lane,24,254,0.556,0.446
+1.20,Pedestrian crossing ahead,24,177,0.862,0.636
+1.16.3,Speed bump,24,217,0.832,0.577
+5.17.2,Underground pedestrian crossing,21,121,0.604,0.46
+3.1,No entry,20,228,0.638,0.407
+5.11.1,U-turn place,19,100,0.741,0.559
+2.2,End of priority road,17,100,0.695,0.477
+2.5,Stop,16,123,0.438,0.344
+3.21,End of no-overtaking zone,16,100,0.852,0.456
+2.3.2,Minor road joining from the right,16,123,0.634,0.469
+3.4,No trucks,16,188,0.958,0.667
+5.18,Advisory speed,16,100,0.921,0.728
+3.31,End of all restrictions,15,100,0.512,0.369
+5.8.5,End of lane,15,217,0.641,0.463
+2.3.3,Minor road joining from the left,15,101,0.209,0.14
+4.2.3,Keep right or left,14,201,0.99,0.746
+5.15,Parking,13,309,0.778,0.552
+5.8.7,Lane directions (two-way road),13,100,0.683,0.483
+7.15,Blind pedestrians,12,100,0.731,0.406
+1.18.1,Road narrows on both sides,11,78,0.161,0.127
+3.18.2,No left turn,10,100,0.614,0.491
+5.6,End of one-way road,9,114,0.809,0.638
+4.2.2,Keep left,8,104,0.57,0.423
+7.13,Direction of the main road,8,164,0.652,0.496
+1.18.2,Road narrows on the right,7,101,0.14,0.1
+5.7.1,Exit to one-way road (arrow left),7,100,0.843,0.492
+2.3.1,Crossroads with a minor road,7,100,0.176,0.103
+7.1.1,Distance to object,7,102,0.264,0.169
+1.14,Steep ascent,6,93,0.631,0.449
+1.11.2,Dangerous curve to the left,6,100,0.834,0.598
+1.8,Traffic lights ahead,6,101,0.515,0.386
+4.1.5,Straight or left,6,100,0.411,0.311
+3.10,No pedestrians,6,36,0.142,0.118
+4.1.3,Turn left,6,100,0.881,0.731
+6.11,Rest area,6,100,0.625,0.498
+1.12.1,"Double curve, first right",5,100,0.468,0.35
+1.12.2,"Double curve, first left",5,100,0.832,0.636
+6.7,Restaurant,5,100,0.851,0.614
+1.x,Warning sign (other),5,100,0.0,0.0
+3.2,No vehicles,4,100,1.0,0.637
+6.2,Hospital,4,100,0.319,0.255
+7.3.2,Direction of action (left),4,38,0.64,0.552
+3.28,No parking,4,118,1.0,0.801
+3.14,Width limit,3,33,0.0,0.0
+1.19,Two-way traffic,3,75,0.313,0.091
+3.25,End of speed limit,3,100,0.756,0.442
+3.29,No parking on odd days,3,67,0.0,0.0
+7.x,Additional plate (other),2,72,1.0,0.65
+1.11.1,Dangerous curve to the right,2,100,0.417,0.342
+1.2,Level crossing without barrier,2,100,0.032,0.022
+1.25,Wild animals,2,70,0.667,0.476
+1.15,Slippery road,2,100,0.536,0.318
+3.19,No U-turn,2,55,0.16,0.137
+5.9,Bus lane,2,100,0.072,0.043
+7.4.1,Vehicle type: trucks,2,46,0.168,0.084
+1.16.1,Uneven road,1,100,1.0,0.8
+3.18.1,No right turn,1,100,0.167,0.117
+3.13,Height limit,1,100,0.5,0.4
+1.30,Other danger,1,100,1.0,0.7
+5.7.2,Exit to one-way road (arrow right),1,100,1.0,0.6
+6.1,First aid,1,42,1.0,0.9

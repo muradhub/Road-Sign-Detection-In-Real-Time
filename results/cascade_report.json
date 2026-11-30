@@ -1,0 +1,56 @@
+{
+  "table": [
+    {
+      "metric": "sign recall: all signs",
+      "detector only": 0.8026,
+      "gate -> detector": 0.7969
+    },
+    {
+      "metric": "sign recall: tiny (<3% of frame height)",
+      "detector only": 0.5508,
+      "gate -> detector": 0.5492
+    },
+    {
+      "metric": "sign recall: small (3-6%)",
+      "detector only": 0.8424,
+      "gate -> detector": 0.8345
+    },
+    {
+      "metric": "sign recall: large (>=6%)",
+      "detector only": 0.9514,
+      "gate -> detector": 0.9468
+    },
+    {
+      "metric": "sign-free frames with a false alarm",
+      "detector only": 0.0867,
+      "gate -> detector": 0.0547
+    },
+    {
+      "metric": "detector runs per 100 frames (real mix, 33% sign frames)",
+      "detector only": 100.0,
+      "gate -> detector": 52.0
+    },
+    {
+      "metric": "avg CPU ms / frame",
+      "detector only": 81.5,
+      "gate -> detector": 49.5
+    },
+    {
+      "metric": "worst-case CPU ms / frame",
+      "detector only": 81.5,
+      "gate -> detector": 88.7
+    }
+  ],
+  "t_gate_ms": 7.15,
+  "t_det_ms": 81.51,
+  "t_det_rect_ms": 47.96,
+  "rect_input": [
+    384,
+    640
+  ],
+  "pass_rate_sign_frames": 0.982,
+  "pass_rate_signfree": 0.2913,
+  "sign_frame_share": 0.3304,
+  "cpu": "x86_64",
+  "verdict": "Gate saves 39% of average detector compute (x1.65) and loses 0.6 recall points. Worst-case latency grows by 7.1 ms. -> Worth using on battery-limited phones."
+}

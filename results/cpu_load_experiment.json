@@ -1,0 +1,38 @@
+{
+ "always": {
+  "frames": 1494,
+  "wall_s": 149.9,
+  "os_process_cpu_s": 105.81,
+  "sum_busy_s": 79.82,
+  "avg_load_pct": 53.4,
+  "os_avg_load_pct": 70.8,
+  "detector_runs": 1494,
+  "avg_busy_ms": 53.4,
+  "busy_ms_when_detector_runs": 53.4,
+  "busy_ms_when_skipped": null
+ },
+ "two_stage": {
+  "frames": 1494,
+  "wall_s": 149.9,
+  "os_process_cpu_s": 90.31,
+  "sum_busy_s": 71.41,
+  "avg_load_pct": 47.8,
+  "os_avg_load_pct": 60.5,
+  "detector_runs": 1014,
+  "avg_busy_ms": 47.8,
+  "busy_ms_when_detector_runs": 64.0,
+  "busy_ms_when_skipped": 13.5
+ },
+ "comparison": {
+  "fps": 10.0,
+  "threads": 1,
+  "detector": "detector_384x640.onnx",
+  "gate": "gate.onnx (MobileNetV3-Small, 512x288)",
+  "load_reduction_pct": 10.5,
+  "frames_with_ground_truth_sign": 429,
+  "skipped_frames": 480,
+  "skipped_frames_with_gt_sign": 14,
+  "frames_where_baseline_found_a_sign_but_gate_skipped": 31,
+  "frames_where_baseline_found_a_sign": 510
+ }
+}
