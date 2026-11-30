@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from roadsigns.tracking import SignMemory, SignTracker
 
@@ -51,3 +52,24 @@ def test_sign_memory_numbers_and_forgets():
     for _ in range(3):
         memory.update(image, [], [], [], [])
     assert memory.entries() == []
+
+
+def test_predict_moves_tracks_with_their_per_frame_velocity():
+    tracker = SignTracker(min_hits=1, smoothing=1.0)
+    tracker.update(*_frame((0, 0, 10, 10, 0.9, 1)))
+    tracker.update(*_frame((4, 0, 14, 10, 0.9, 1)))   # velocity ~2 px/frame (half of the 4 px step, smoothed)
+    v = tracker.tracks[0].velocity[0]
+    boxes, _, _ = tracker.predict()
+    assert boxes[0, 0] == pytest.approx(4 + v)
+    # after two predicted frames, the next detection measures velocity over all three frames
+    tracker.predict()
+    tracker.update(*_frame((4 + 3 * 4, 0, 14 + 3 * 4, 10, 0.9, 1)))   # true motion: 4 px/frame
+    assert tracker.tracks[0].velocity[0] == pytest.approx(0.5 * v + 0.5 * 4, rel=1e-5)
+    assert tracker.tracks[0].misses == 0
+
+
+def test_predict_does_not_count_as_a_miss():
+    tracker = SignTracker(min_hits=1, hold=1)
+    tracker.update(*_frame((10, 10, 50, 50, 0.9, 1)))
+    for _ in range(5):
+        assert len(tracker.predict()[0]) == 1
