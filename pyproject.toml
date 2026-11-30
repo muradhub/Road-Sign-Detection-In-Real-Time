@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roadsigns"
+version = "1.0.0"
+description = "Real-time road-sign detection for Azerbaijan: YOLO26n detector + MobileNet gate, ONNX/LiteRT/NCNN exports for phones."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-only" }
+authors = [{ name = "Murad" }]
+keywords = ["object-detection", "traffic-signs", "yolo", "onnx", "edge-ai", "computer-vision"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: GNU Affero General Public License v3",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+]
+dependencies = [
+  "numpy>=1.24",
+  "opencv-python-headless>=4.8",
+  "pillow>=10.1",
+  "onnxruntime>=1.17",
+]
+
+[project.optional-dependencies]
+video = ["imageio-ffmpeg"]                     # H.264 output (plays everywhere); falls back to OpenCV mp4v without it
+train = [
+  "ultralytics==8.4.220",
+  "torch>=2.1",
+  "torchvision>=0.16",
+  "pandas",
+  "pyyaml",
+  "requests",
+  "matplotlib",
+  "tqdm",
+  "onnx",
+  "onnxslim",
+]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+roadsigns = "roadsigns.cli:main"
+
+[project.urls]
+Repository = "https://github.com/muradhub/Road-Sign-Detection-In-Real-Time"
+
+[tool.setuptools.packages.find]
+include = ["roadsigns*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+ignore = ["B905"]   # zip() without strict=: lengths are validated where it matters
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*.ipynb" = ["E402", "E501"]   # imports follow the install step; long markdown template lines
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

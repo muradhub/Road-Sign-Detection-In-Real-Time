@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local training runs and outputs (see notebooks/train_colab.ipynb)
+work/
+runs/
+detections/
+*_annotated.mp4
+
+# Downloaded datasets and training bundles
+*.zip
+rtsd.zip
+
+# Secrets
+.env
+kaggle.json
