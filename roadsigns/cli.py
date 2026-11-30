@@ -1,9 +1,10 @@
 """Command-line interface.
 
 Examples:
-    roadsigns --source dashcam.mp4                          # -> dashcam_annotated.mp4
+    roadsigns --source dashcam.mp4                          # -> dashcam_annotated.mp4 (fast profile)
+    roadsigns --source dashcam.mp4 --detect-every 2         # detector on every 2nd frame (30 fps cameras)
     roadsigns --source dashcam.mp4 --panel --tiles auto     # side panel with zoomed signs; tiles for 2K/4K video
-    roadsigns --source photos/ --out results/ --no-gate     # folder of images
+    roadsigns --source photos/ --out results/               # folder of images (accurate profile)
     roadsigns --source drive.mp4 --export-frames prelabels/ --every 10
         # also saves every 10th frame with YOLO pre-labels, to be corrected in CVAT / Label Studio and used for training
 """
@@ -32,7 +33,17 @@ def build_parser() -> argparse.ArgumentParser:
     model = parser.add_argument_group("models")
     model.add_argument("--models", default=str(DEFAULT_MODEL_DIR), help="folder with classes.json, detector/, gate/")
     model.add_argument("--detector", default=None, help="explicit detector .onnx file")
-    model.add_argument("--no-gate", action="store_true", help="run the detector on every frame")
+    model.add_argument("--profile", choices=["auto", "fast", "accurate"], default="auto",
+                       help="fast: INT8 models + top-of-frame crop (~2.2x less CPU, ~2 points lower recall); "
+                            "accurate: FP32 on the full frame. auto = fast for video, accurate for images")
+    model.add_argument("--roi-top", type=float, default=None,
+                       help="detect only in the top fraction of landscape frames (default: 0.75 in the fast "
+                            "profile; 1 = off)")
+    model.add_argument("--detect-every", type=int, default=1,
+                       help="video: run the detector on every N-th frame and track in between")
+    model.add_argument("--gate", action="store_true",
+                       help="run the sign/no-sign gate first and skip the detector on sign-free frames "
+                            "(trained on RTSD's dashcams; retrain it for other cameras)")
     model.add_argument("--conf", type=float, default=0.35, help="detection confidence threshold")
     model.add_argument("--tiles", default="off",
                        help="'off', 'auto' (by resolution) or ROWSxCOLS such as 2x2: extra passes on overlapping tiles "
@@ -64,9 +75,11 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"source not found: {source}")
     is_video = source.suffix.lower() in VIDEO_EXTENSIONS
 
-    pipeline = RoadSignPipeline(args.models, args.detector, use_gate=not args.no_gate, conf=args.conf,
-                                smooth=is_video and not args.no_smooth, tiles=args.tiles, panel=args.panel,
-                                hud=not args.no_hud, threads=args.threads)
+    profile = args.profile if args.profile != "auto" else ("fast" if is_video else "accurate")
+    pipeline = RoadSignPipeline(args.models, args.detector, profile=profile, use_gate=args.gate,
+                                conf=args.conf, smooth=is_video and not args.no_smooth, tiles=args.tiles,
+                                panel=args.panel, hud=not args.no_hud, threads=args.threads, roi_top=args.roi_top,
+                                detect_every=args.detect_every if is_video else 1)
     if is_video:
         output = args.out or str(source.with_name(f"{source.stem}_annotated.mp4"))
         summary = process_video(source, output, pipeline, args.max_frames, args.export_frames, args.every,

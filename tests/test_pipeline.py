@@ -38,10 +38,23 @@ def test_detects_the_signs_in_a_dashcam_frame(models_dir, dashcam_frame):
 
 def test_wide_and_square_models_agree(models_dir, dashcam_frame):
     pipe = RoadSignPipeline(models_dir, use_gate=False)
-    wide = pipe._detector(pipe.wide_model)(dashcam_frame, 0.35)
-    square = pipe._detector(pipe.square_model)(dashcam_frame, 0.35)
-    assert pipe.wide_model.name == "detector_384x640.onnx"
-    assert set(wide[2].tolist()) == set(square[2].tolist())
+    h, w = dashcam_frame.shape[:2]
+    wide, square = pipe._detector_for(w, h), pipe._detector_for(h, w)
+    assert wide.path.name == "detector_384x640.onnx" and square.path.name == "detector_640x640.onnx"
+    assert set(wide(dashcam_frame, 0.35)[2].tolist()) == set(square(dashcam_frame, 0.35)[2].tolist())
+
+
+def test_fast_profile_uses_int8_models_and_the_crop(models_dir, dashcam_frame):
+    fast = RoadSignPipeline(models_dir, profile="fast", use_gate=False)
+    assert all(m.name.endswith("_int8.onnx") for m in fast.models) and fast.roi_top == 0.75
+    h, w = dashcam_frame.shape[:2]
+    assert fast._detector_for(w, round(h * 0.75)).path.name == "detector_288x640_int8.onnx"
+    assert fast._detector_for(h, w).path.name == "detector_640x640_int8.onnx"  # portrait: no crop model
+    codes = {fast.classes[int(c)]["code"] for c in fast(dashcam_frame).class_ids}
+    assert EXPECTED_CODES <= codes
+    assert RoadSignPipeline(models_dir, profile="fast", roi_top=1.0).roi_top is None
+    with pytest.raises(ValueError):
+        RoadSignPipeline(models_dir, profile="turbo")
 
 
 def test_gate_passes_a_frame_with_signs(models_dir, dashcam_frame):
@@ -125,3 +138,24 @@ def test_gate_checkpoint_matches_the_onnx_export(models_dir):
         expected = float(GateExport(gate)(x))
     session = ort.InferenceSession(str(models_dir / "gate" / "gate.onnx"), providers=["CPUExecutionProvider"])
     assert float(session.run(None, {"images": x.numpy()})[0].ravel()[0]) == pytest.approx(expected, abs=1e-4)
+
+
+def test_detect_every_runs_the_detector_on_a_schedule(models_dir, dashcam_frame):
+    pipe = RoadSignPipeline(models_dir, use_gate=True, detect_every=3)
+    assert pipe.tracker is not None  # frame skipping needs the tracker
+    results = [pipe(dashcam_frame) for _ in range(7)]
+    assert [r.ran_detector for r in results] == [True, False, False, True, False, False, True]
+    assert all(r.gate_prob is None for r in results if not r.ran_detector)
+    assert pipe.stats["detector_runs"] == 3 and pipe.stats["frames"] == 7
+    assert len(results[4]) == len(results[3]) > 0  # skipped frames keep showing the tracked signs
+
+
+def test_roi_crop_keeps_coordinates_and_finds_the_signs(models_dir, dashcam_frame):
+    full = RoadSignPipeline(models_dir, use_gate=False)(dashcam_frame)
+    cropped = RoadSignPipeline(models_dir, use_gate=False, roi_top=0.75)(dashcam_frame)
+    assert (cropped.boxes[:, 3] <= 0.75 * dashcam_frame.shape[0] + 1).all()
+    for box in full.boxes:
+        if box[3] < 0.6 * dashcam_frame.shape[0]:  # signs well inside the crop are found at the same place
+            assert (np.abs(cropped.boxes - box).max(axis=1) < 8).any()
+    with pytest.raises(ValueError):
+        RoadSignPipeline(models_dir, roi_top=1.5)

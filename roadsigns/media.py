@@ -117,6 +117,7 @@ def process_video(source: str | Path, output: str | Path, pipeline, max_frames: 
         (export_dir / "images").mkdir(parents=True, exist_ok=True)
         (export_dir / "labels").mkdir(parents=True, exist_ok=True)
 
+    pipeline.fps = fps  # the tracker's smoothing and coasting are defined in time
     pipeline.reset()
     writer, n, latencies, t0 = None, 0, [], time.time()
     try:
