@@ -23,3 +23,7 @@ rtsd.zip
 # Secrets
 .env
 kaggle.json
+
+# Pretrained weights Ultralytics downloads into the working directory
+yolo*.pt
+notebooks/*.pt
