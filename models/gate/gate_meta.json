@@ -1,0 +1,11 @@
+{
+  "threshold": 0.03898570314049721,
+  "input_wh": [
+    512,
+    288
+  ],
+  "arch": "mobilenet_v3_small",
+  "input": "RGB float32 [0,1], NCHW, whole frame resized (no crop)",
+  "output": "probability that the frame contains a road sign",
+  "target_recall": 0.97
+}
